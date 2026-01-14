@@ -1,0 +1,26 @@
+﻿services:
+  inventree-db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: inventree
+      POSTGRES_USER: pguser
+      POSTGRES_PASSWORD: pgpassword
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+
+  inventree-redis:
+    image: redis:7-alpine
+    restart: always
+
+  inventree-server:
+    image: inventree/inventree:latest
+    depends_on:
+      - inventree-db
+      - inventree-redis
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/home/inventree/data
